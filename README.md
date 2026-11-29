@@ -45,14 +45,6 @@ Hourly rate = `baseRate × timeMultiplier × (1 − weatherDiscount)`
 
 Total = `(hourlyRate × duration + addOns) × 1.10` (10% tax)
 
-## Project Structure
-
-```
-turfhub-sports-booking/
-├── index.html    # Markup, styles and script (single file)
-└── README.md
-```
-
 ## Getting Started
 
 Open `index.html` directly in a modern browser, or serve it locally:
