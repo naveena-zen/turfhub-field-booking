@@ -64,12 +64,6 @@ python -m http.server 8000
 # visit http://localhost:8000
 ```
 
-## Deployment
-
-Static hosting works out of the box: GitHub Pages, Netlify, Vercel or
-Cloudflare Pages. For GitHub Pages, go to
-**Settings > Pages > Deploy from branch > `main` / root**.
-
 ## Known Limitations
 
 - Field inventory, availability and weather are mocked (`Math.random()` for weather)
