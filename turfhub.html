@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TurfHub — Premium Sports Field Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════
+   ROOT & RESET
+════════════════════════════════════════════ */
+:root {
+  --ink:       #0d1a12;
+  --forest:    #1b3a28;
+  --canopy:    #2c5f40;
+  --moss:      #4a8c62;
+  --sage:      #7ab893;
+  --mist:      #d4ead9;
+  --parchment: #f6f2ea;
+  --cream:     #fdfbf7;
+  --gold:      #b8882a;
+  --gold-lt:   #ddb958;
+  --gold-pale: #f5e8c4;
+  --white:     #ffffff;
+  --stone:     #8a9a8e;
+  --border:    #dde8df;
+  --red:       #c0392b;
+  --amber:     #e67e22;
+  --shadow-sm: 0 2px 12px rgba(13,26,18,.08);
+  --shadow-md: 0 8px 32px rgba(13,26,18,.13);
+  --shadow-lg: 0 20px 60px rgba(13,26,18,.18);
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--parchment);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+img, svg { display: block; }
+button { cursor: pointer; font-family: 'Outfit', sans-serif; }
+input, select, textarea { font-family: 'Outfit', sans-serif; }
+
+/* ════════════════════════════════════════════
+   PAGE SECTIONS (screens)
+════════════════════════════════════════════ */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ════════════════════════════════════════════
+   REGISTER SCREEN
+════════════════════════════════════════════ */
+#registerScreen {
+  min-height: 100vh;
+  display: none;
+  background: var(--forest);
+  position: relative;
+  overflow: hidden;
+}
+#registerScreen.active { display: flex; align-items: center; justify-content: center; }
+
+/* Animated pitch lines background */
+#registerScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 80px),
+    repeating-linear-gradient(0deg,  rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 80px);
+  animation: gridPan 20s linear infinite;
+}
+@keyframes gridPan { to { background-position: 80px 80px; } }
+
+#registerScreen::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,140,98,.25) 0%, transparent 70%);
+  top: -150px; right: -150px;
+  pointer-events: none;
+}
+
+.reg-card {
+  position: relative;
+  z-index: 2;
+  background: var(--cream);
+  border-radius: var(--r-lg);
+  width: 100%;
+  max-width: 500px;
+  margin: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: slideUp .6s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(40px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.reg-top {
+  background: linear-gradient(135deg, var(--ink) 0%, var(--forest) 50%, var(--canopy) 100%);
+  padding: 2rem 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.reg-top::before {
+  content: '⚽';
+  position: absolute;
+  font-size: 7rem;
+  right: -1rem; top: -1rem;
+  opacity: .07;
+  line-height: 1;
+}
+.reg-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 1px;
+  margin-bottom: .25rem;
+}
+.reg-logo span { color: var(--gold-lt); }
+.reg-sub {
+  font-size: .75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.5);
+  font-weight: 500;
+}
+.reg-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  color: var(--white);
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+.reg-desc {
+  font-size: .82rem;
+  color: rgba(255,255,255,.55);
+  margin-top: .3rem;
+}
+
+.reg-body { padding: 1.75rem 2rem; }
+
+.reg-steps {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+}
+.reg-step {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  transition: background .4s;
+}
+.reg-step.done { background: var(--gold); }
+.reg-step.active { background: var(--canopy); }
+
+.field-row { margin-bottom: 1.1rem; }
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: .4rem;
+}
+.field-label i { color: var(--moss); font-size: .68rem; }
+
+.input-shell {
+  position: relative;
+}
+.input-shell .i-icon {
+  position: absolute;
+  left: .9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--moss);
+  font-size: .8rem;
+  pointer-events: none;
+  z-index: 1;
+}
+.input-shell input,
+.input-shell select {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: .7rem 1rem .7rem 2.4rem;
+  font-size: .92rem;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.input-shell input:focus,
+.input-shell select:focus {
+  border-color: var(--canopy);
+  box-shadow: 0 0 0 3px rgba(44,95,64,.1);
+}
+.input-shell input.error { border-color: var(--red); }
+.input-shell .sel-arrow {
+  position: absolute;
+  right: .9rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--moss);
+  font-size: .75rem;
+  pointer-events: none;
+}
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85rem;
+  margin-bottom: 1.1rem;
+}
+@media(max-width:440px){ .field-row-2 { grid-template-columns: 1fr; } }
+
+.phone-group {
+  display: flex;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--white);
+  transition: border-color .2s, box-shadow .2s;
+}
+.phone-group:focus-within {
+  border-color: var(--canopy);
+  box-shadow: 0 0 0 3px rgba(44,95,64,.1);
+}
+.phone-cc {
+  border: none;
+  border-right: 1.5px solid var(--border);
+  padding: .7rem .8rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--forest);
+  background: #f0f7f2;
+  outline: none;
+  min-width: 72px;
+  appearance: none;
+}
+.phone-num {
+  flex: 1;
+  border: none;
+  padding: .7rem 1rem;
+  font-size: .92rem;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+}
+.phone-num::placeholder { color: #b0bdb3; }
+
+.gender-row {
+  display: flex;
+  gap: .6rem;
+}
+.gender-opt {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: .6rem;
+  text-align: center;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--stone);
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+}
+.gender-opt:hover { border-color: var(--moss); color: var(--forest); }
+.gender-opt.sel { border-color: var(--canopy); background: #edf6f1; color: var(--forest); }
+
+.terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  margin: 1.1rem 0;
+}
+.custom-cb {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .2s;
+}
+.custom-cb.checked { background: var(--canopy); border-color: var(--canopy); color: white; font-size: .65rem; }
+.terms-txt { font-size: .8rem; color: var(--stone); line-height: 1.5; }
+.terms-txt a { color: var(--canopy); text-decoration: none; font-weight: 600; }
+
+.btn-register {
+  width: 100%;
+  background: linear-gradient(135deg, var(--ink), var(--canopy));
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: .85rem 1.5rem;
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  transition: all .25s;
+  box-shadow: 0 5px 20px rgba(13,26,18,.25);
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+}
+.btn-register:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(13,26,18,.3);
+}
+.btn-register:active { transform: translateY(0); }
+
+.reg-footer {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: .82rem;
+  color: var(--stone);
+}
+.reg-footer a {
+  color: var(--canopy);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.err-msg {
+  display: none;
+  font-size: .75rem;
+  color: var(--red);
+  margin-top: .3rem;
+  padding-left: .1rem;
+}
+.err-msg.show { display: block; }
+
+/* ════════════════════════════════════════════
+   LOGIN SCREEN
+════════════════════════════════════════════ */
+#loginScreen {
+  min-height: 100vh;
+  display: none;
+  background: var(--forest);
+  position: relative;
+  overflow: hidden;
+}
+#loginScreen.active { display: flex; align-items: center; justify-content: center; }
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 80px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 80px);
+}
+#loginScreen::after {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,140,98,.2) 0%, transparent 70%);
+  bottom: -150px; left: -100px;
+}
+
+/* ════════════════════════════════════════════
+   MAIN APP SCREEN
+════════════════════════════════════════════ */
+#appScreen { display: none; }
+#appScreen.active { display: block; }
+
+/* TOPBAR */
+.topbar {
+  height: 62px;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  border-bottom: 2px solid var(--gold);
+}
+.topbar-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: .5px;
+}
+.topbar-brand em { color: var(--gold-lt); font-style: normal; }
+.topbar-right { display: flex; align-items: center; gap: .75rem; }
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50px;
+  padding: .3rem .75rem .3rem .35rem;
+  color: rgba(255,255,255,.85);
+  font-size: .82rem;
+  font-weight: 500;
+}
+.user-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--moss), var(--gold));
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem;
+  color: white;
+  font-weight: 700;
+}
+.topbar-live {
+  background: rgba(74,140,98,.2);
+  border: 1px solid rgba(74,140,98,.4);
+  border-radius: 50px;
+  padding: .25rem .75rem;
+  font-size: .72rem;
+  letter-spacing: 1.5px;
+  color: var(--sage);
+  display: flex; align-items: center; gap: .35rem;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #4cff8f;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:.5; transform:scale(.7); }
+}
+.btn-logout {
+  background: rgba(192,57,43,.15);
+  border: 1px solid rgba(192,57,43,.3);
+  color: #e57373;
+  border-radius: var(--r-sm);
+  padding: .3rem .75rem;
+  font-size: .78rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.btn-logout:hover { background: rgba(192,57,43,.25); }
+
+/* HERO */
+.hero {
+  background: linear-gradient(160deg, var(--ink) 0%, var(--forest) 40%, var(--canopy) 100%);
+  padding: 3.5rem 1.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='1' y='1' width='78' height='78' fill='none' stroke='rgba(255,255,255,0.03)' stroke-width='1'/%3E%3Cline x1='40' y1='1' x2='40' y2='79' stroke='rgba(255,255,255,0.03)' stroke-width='1'/%3E%3Cline x1='1' y1='40' x2='79' y2='40' stroke='rgba(255,255,255,0.03)' stroke-width='1'/%3E%3C/svg%3E");
+}
+.hero-inner { max-width: 900px; margin: 0 auto; text-align: center; position: relative; }
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(184,136,42,.15);
+  border: 1px solid rgba(184,136,42,.35);
+  border-radius: 50px;
+  padding: .35rem 1.1rem;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold-lt);
+  margin-bottom: 1.25rem;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.12;
+  margin-bottom: .9rem;
+}
+.hero h1 em { color: var(--gold-lt); font-style: normal; }
+.hero p {
+  color: rgba(255,255,255,.6);
+  font-size: 1rem;
+  max-width: 520px;
+  margin: 0 auto 2rem;
+  line-height: 1.6;
+}
+.hero-sports {
+  display: flex;
+  gap: .6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.sport-chip {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.8);
+  padding: .4rem 1rem;
+  border-radius: 50px;
+  font-size: .8rem;
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+  transition: all .2s;
+  cursor: default;
+}
+.sport-chip:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.25); }
+
+/* MAIN CONTENT */
+.app-body { max-width: 1160px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+/* ════════════════════════════════════════════
+   BOOKING FORM CARD
+════════════════════════════════════════════ */
+.bk-card {
+  background: var(--white);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.bk-card-head {
+  background: var(--ink);
+  padding: .9rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.bk-card-head h5 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  color: var(--white);
+  font-weight: 600;
+}
+.gold-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.bk-card-body { padding: 1.75rem; }
+
+.form-6 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1rem;
+}
+@media(max-width:900px){ .form-6 { grid-template-columns: repeat(3,1fr); } }
+@media(max-width:580px){ .form-6 { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:380px){ .form-6 { grid-template-columns: 1fr; } }
+
+.f-span2 { grid-column: span 2; }
+.f-span1 { grid-column: span 1; }
+
+.lbl {
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--forest);
+  margin-bottom: .4rem;
+  display: flex; align-items: center; gap: .35rem;
+}
+.lbl i { color: var(--moss); font-size: .65rem; }
+
+.fld {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: .62rem .9rem;
+  font-size: .9rem;
+  color: var(--ink);
+  background: #fafdfa;
+  outline: none;
+  width: 100%;
+  transition: border-color .2s, box-shadow .2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.fld:focus { border-color: var(--canopy); box-shadow: 0 0 0 3px rgba(44,95,64,.09); }
+
+.sel-wrap { position: relative; }
+.sel-wrap::after {
+  content: '\f107';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  position: absolute; right: .85rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--moss);
+  font-size: .75rem;
+  pointer-events: none;
+}
+
+.stepper-wrap {
+  display: flex;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: #fafdfa;
+}
+.st-btn {
+  width: 38px; flex-shrink: 0;
+  background: var(--ink);
+  border: none;
+  color: var(--white);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: background .15s;
+  display: flex; align-items: center; justify-content: center;
+  height: 40px;
+}
+.st-btn:hover { background: var(--canopy); }
+.st-in {
+  flex: 1;
+  border: none;
+  text-align: center;
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--forest);
+  background: transparent;
+  outline: none;
+  padding: 0;
+  height: 40px;
+}
+
+.wx-box {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: .55rem .9rem;
+  background: #fafdfa;
+  height: 40px;
+}
+.wx-icon { font-size: 1.2rem; }
+.wx-label { font-size: .82rem; font-weight: 500; flex: 1; }
+.wx-badge {
+  background: var(--canopy);
+  color: var(--white);
+  border-radius: 50px;
+  padding: 2px 9px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+.wx-badge.hot { background: var(--gold); color: var(--ink); }
+
+.btn-search {
+  width: 100%;
+  height: 40px;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--canopy) 100%);
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: .88rem;
+  font-weight: 700;
+  letter-spacing: .75px;
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  transition: all .25s;
+  box-shadow: 0 4px 16px rgba(13,26,18,.25);
+}
+.btn-search:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(13,26,18,.3); }
+.btn-search:active { transform: translateY(0); }
+
+/* ════════════════════════════════════════════
+   SECTION HEADING
+════════════════════════════════════════════ */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.7rem;
+  color: var(--forest);
+  font-weight: 700;
+}
+.sec-title span { color: var(--moss); }
+.btn-back-sec {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+  padding: .45rem 1.1rem;
+  font-size: .8rem;
+  font-weight: 600;
+  display: flex; align-items: center; gap: .4rem;
+  transition: all .2s;
+}
+.btn-back-sec:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+/* ════════════════════════════════════════════
+   FIELD CARDS
+════════════════════════════════════════════ */
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.4rem;
+}
+
+.fc {
+  background: var(--white);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform .28s, box-shadow .28s, border-color .28s;
+  animation: fadeUp .4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(18px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.fc:hover { transform:translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--sage); }
+
+.fc-banner {
+  height: 148px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.fc-banner-cricket    { background: linear-gradient(135deg,#0d2a1e,#1e5c38,#2e8a52); }
+.fc-banner-football   { background: linear-gradient(135deg,#0a2240,#1a4a80,#2a72bc); }
+.fc-banner-badminton  { background: linear-gradient(135deg,#1a1a3e,#2d2d8a,#4040c0); }
+.fc-banner-tennis     { background: linear-gradient(135deg,#3a1a00,#8a4000,#c06000); }
+.fc-banner-kabaddi    { background: linear-gradient(135deg,#2a0a0a,#6a1a1a,#a03030); }
+.fc-banner-basketball { background: linear-gradient(135deg,#1a0a30,#4a1a70,#7a30a0); }
+
+.fc-sport-icon { font-size: 3.8rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,.4)); }
+
+.fc-avail-badge {
+  position: absolute; top: 10px; right: 10px;
+  border-radius: 50px;
+  padding: 3px 12px;
+  font-size: .7rem; font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+.fc-avail-badge.ok  { background: rgba(44,95,64,.85); color: #a8f0be; }
+.fc-avail-badge.low { background: rgba(184,136,42,.9); color: var(--ink); }
+.fc-avail-badge.no  { background: rgba(192,57,43,.85); color: #ffd0d0; }
+
+.fc-rating {
+  position: absolute; bottom: 10px; left: 10px;
+  background: rgba(0,0,0,.5);
+  border-radius: 50px;
+  padding: 3px 10px;
+  font-size: .72rem;
+  color: var(--gold-lt);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: center; gap: .3rem;
+}
+
+.fc-body { padding: 1.1rem 1.2rem; }
+.fc-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--forest);
+  margin-bottom: .2rem;
+}
+.fc-loc {
+  font-size: .78rem;
+  color: var(--stone);
+  margin-bottom: .75rem;
+  display: flex; align-items: center; gap: .3rem;
+}
+.fc-tags {
+  display: flex; gap: .4rem; flex-wrap: wrap;
+  margin-bottom: .9rem;
+}
+.fc-tag {
+  background: #edf6f1;
+  color: var(--canopy);
+  border-radius: 50px;
+  padding: 2px 10px;
+  font-size: .69rem;
+  font-weight: 700;
+}
+.fc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: .8rem;
+  border-top: 1px solid var(--border);
+}
+.fc-price-orig { font-size: .75rem; color: var(--stone); text-decoration: line-through; }
+.fc-price-main {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--forest);
+}
+.fc-price-per { font-size: .72rem; color: var(--stone); font-family:'Outfit',sans-serif; }
+.btn-book-now {
+  background: var(--forest);
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: .48rem 1.1rem;
+  font-size: .8rem;
+  font-weight: 700;
+  display: flex; align-items: center; gap: .35rem;
+  transition: all .2s;
+}
+.btn-book-now:hover { background: var(--canopy); transform:scale(1.04); }
+
+/* ════════════════════════════════════════════
+   MODAL OVERLAY
+════════════════════════════════════════════ */
+.overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(8,18,12,.7);
+  z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(5px);
+}
+.overlay.open { display: flex; }
+
+.modal {
+  background: var(--cream);
+  border-radius: var(--r-lg);
+  width: 100%; max-width: 700px;
+  max-height: 93vh;
+  overflow-y: auto;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  animation: modalPop .35s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes modalPop {
+  from { opacity:0; transform:scale(.9) translateY(30px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+.modal::-webkit-scrollbar { width: 5px; }
+.modal::-webkit-scrollbar-track { background: transparent; }
+.modal::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+.modal-hd {
+  background: var(--ink);
+  padding: 1.1rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.modal-hd h4 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; font-weight: 700;
+  color: var(--white);
+}
+.modal-close {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,.1);
+  border: none; border-radius: 50%;
+  color: var(--white); font-size: .9rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s;
+}
+.modal-close:hover { background: rgba(255,255,255,.2); }
+.modal-bd { padding: 1.5rem; }
+
+/* Field viz */
+.fviz {
+  border-radius: var(--r-md);
+  height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+.fviz-inner {
+  border: 2px solid rgba(255,255,255,.35);
+  border-radius: 6px;
+  width: 85%; height: 70%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.fviz-center {
+  width: 48px; height: 48px;
+  border: 2px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+}
+.fviz-lbl {
+  position: absolute;
+  font-size: .62rem; letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.4);
+  bottom: -22px;
+}
+
+/* Divider */
+.mdiv {
+  font-size: .68rem; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--canopy);
+  display: flex; align-items: center; gap: .65rem;
+  margin: 1.1rem 0 .8rem;
+}
+.mdiv::before, .mdiv::after {
+  content: ''; flex: 1;
+  height: 1px; background: var(--border);
+}
+
+/* Equipment */
+.equip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .6rem;
+  margin-bottom: .5rem;
+}
+@media(max-width:460px){ .equip-grid { grid-template-columns: 1fr; } }
+.equip-item {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: .65rem .9rem;
+  display: flex; align-items: center; gap: .55rem;
+  cursor: pointer;
+  transition: all .2s;
+  user-select: none;
+}
+.equip-item:hover { border-color: var(--moss); background: #f3faf5; }
+.equip-item.on { border-color: var(--canopy); background: #eaf6ef; }
+.eq-chk {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .2s;
+  font-size: .6rem; color: transparent;
+}
+.equip-item.on .eq-chk { background: var(--canopy); border-color: var(--canopy); color: white; }
+.eq-name { font-size: .82rem; font-weight: 600; }
+.eq-price { font-size: .72rem; color: var(--canopy); font-weight: 700; }
+
+/* Price breakdown */
+.price-box {
+  background: #f2faf5;
+  border: 1.5px solid var(--mist);
+  border-radius: var(--r-md);
+  padding: 1.1rem 1.25rem;
+  margin-top: 1rem;
+}
+.price-box h6 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; font-weight: 700;
+  color: var(--forest);
+  margin-bottom: .75rem;
+}
+.pr { display: flex; justify-content: space-between; font-size: .85rem; color: var(--stone); margin-bottom: .4rem; }
+.pr.disc { color: var(--canopy); }
+.pr.total {
+  margin-top: .6rem;
+  padding-top: .65rem;
+  border-top: 2px solid var(--mist);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  color: var(--forest); font-weight: 700;
+}
+.pr.total .amt { color: var(--canopy); font-size: 1.3rem; }
+
+/* Confirm btn */
+.btn-confirm {
+  width: 100%;
+  margin-top: 1.1rem;
+  background: linear-gradient(135deg, var(--ink) 0%, var(--canopy) 100%);
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-md);
+  padding: .9rem 1.5rem;
+  font-size: .95rem; font-weight: 700;
+  letter-spacing: .5px;
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  transition: all .25s;
+  box-shadow: 0 6px 20px rgba(13,26,18,.25);
+}
+.btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(13,26,18,.3); }
+
+/* ════════════════════════════════════════════
+   SUCCESS PANEL
+════════════════════════════════════════════ */
+.success-wrap { text-align: center; padding: 2.5rem 1rem; }
+.success-ring {
+  width: 86px; height: 86px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--canopy), var(--moss));
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.5rem;
+  font-size: 2.2rem;
+  box-shadow: 0 8px 28px rgba(44,95,64,.35);
+  animation: popIn .5s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity:0; }
+  to   { transform: scale(1); opacity:1; }
+}
+.success-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 700;
+  color: var(--forest); margin-bottom: .4rem;
+}
+.bid {
+  background: var(--gold-pale);
+  border: 1.5px solid rgba(184,136,42,.25);
+  border-radius: var(--r-sm);
+  display: inline-block;
+  padding: .6rem 1.5rem;
+  margin: .9rem 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.success-details { font-size: .85rem; color: var(--stone); line-height: 1.8; }
+.success-details strong { color: var(--forest); }
+
+/* ════════════════════════════════════════════
+   LOADING
+════════════════════════════════════════════ */
+#loader {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(8,18,12,.6);
+  z-index: 2000;
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 1rem;
+  backdrop-filter: blur(4px);
+}
+#loader.on { display: flex; }
+.spin {
+  width: 52px; height: 52px;
+  border: 4px solid rgba(255,255,255,.15);
+  border-top-color: var(--gold-lt);
+  border-radius: 50%;
+  animation: spin .75s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.load-txt { color: rgba(255,255,255,.7); font-size: .85rem; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* ════════════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════════════ */
+.empty { text-align: center; padding: 4rem 2rem; }
+.empty .e-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+.empty h4 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--forest); margin-bottom:.4rem; }
+.empty p { color: var(--stone); font-size:.88rem; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--r-sm);
+  padding: .75rem 1.25rem;
+  font-size: .85rem;
+  box-shadow: var(--shadow-lg);
+  z-index: 5000;
+  display: flex; align-items: center; gap: .5rem;
+  transform: translateY(80px); opacity: 0;
+  transition: all .3s cubic-bezier(.16,1,.3,1);
+  border-left: 3px solid var(--gold);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+@media(max-width:600px){
+  .topbar-live, .topbar-user span:last-child { display:none; }
+  .hero { padding: 2.5rem 1.25rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOADER ══════════ -->
+<div id="loader">
+  <div class="spin"></div>
+  <div class="load-txt">Searching fields…</div>
+</div>
+
+<!-- ══════════ TOAST ══════════ -->
+<div class="toast" id="toast"><i class="fas fa-check-circle" style="color:var(--gold-lt)"></i> <span id="toastMsg"></span></div>
+
+<!-- ══════════════════════════════════════════
+     REGISTER SCREEN
+══════════════════════════════════════════ -->
+<div id="registerScreen" class="active">
+  <div class="reg-card">
+    <div class="reg-top">
+      <div class="reg-logo">Turf<span>Hub</span></div>
+      <div class="reg-sub">Premium Sports Booking</div>
+      <div class="reg-title">Create your account</div>
+      <div class="reg-desc">Join thousands of players booking fields instantly</div>
+    </div>
+    <div class="reg-body">
+      <div class="reg-steps">
+        <div class="reg-step active" id="step1"></div>
+        <div class="reg-step" id="step2"></div>
+        <div class="reg-step" id="step3"></div>
+      </div>
+
+      <!-- Row 1: Full Name + Username -->
+      <div class="field-row-2">
+        <div>
+          <div class="field-label"><i class="fas fa-user"></i> Full Name</div>
+          <div class="input-shell">
+            <i class="fas fa-user i-icon"></i>
+            <input type="text" id="regFullName" placeholder="Your full name">
+          </div>
+          <div class="err-msg" id="errFullName">Please enter your full name</div>
+        </div>
+        <div>
+          <div class="field-label"><i class="fas fa-at"></i> Username</div>
+          <div class="input-shell">
+            <i class="fas fa-at i-icon"></i>
+            <input type="text" id="regUsername" placeholder="Choose a username">
+          </div>
+          <div class="err-msg" id="errUsername">Username required (min 3 chars)</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Phone -->
+      <div class="field-row">
+        <div class="field-label"><i class="fas fa-phone"></i> Phone Number</div>
+        <div class="phone-group">
+          <select class="phone-cc" id="regPhoneCC">
+            <option value="+91">🇮🇳 +91</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+65">🇸🇬 +65</option>
+            <option value="+60">🇲🇾 +60</option>
+          </select>
+          <input type="tel" class="phone-num" id="regPhone" placeholder="Enter mobile number">
+        </div>
+        <div class="err-msg" id="errPhone">Enter valid 10-digit phone number</div>
+      </div>
+
+      <!-- Row 3: Email -->
+      <div class="field-row">
+        <div class="field-label"><i class="fas fa-envelope"></i> Email Address</div>
+        <div class="input-shell">
+          <i class="fas fa-envelope i-icon"></i>
+          <input type="email" id="regEmail" placeholder="your@email.com">
+        </div>
+        <div class="err-msg" id="errEmail">Enter a valid email address</div>
+      </div>
+
+      <!-- Row 4: DOB + Gender -->
+      <div class="field-row-2">
+        <div>
+          <div class="field-label"><i class="fas fa-calendar"></i> Date of Birth</div>
+          <div class="input-shell">
+            <i class="fas fa-calendar i-icon"></i>
+            <input type="date" id="regDob">
+          </div>
+        </div>
+        <div>
+          <div class="field-label"><i class="fas fa-venus-mars"></i> Gender</div>
+          <div class="gender-row">
+            <div class="gender-opt" onclick="selGender(this,'M')">♂ Male</div>
+            <div class="gender-opt" onclick="selGender(this,'F')">♀ Female</div>
+            <div class="gender-opt" onclick="selGender(this,'O')">⊕ Other</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 5: Password + Confirm -->
+      <div class="field-row-2">
+        <div>
+          <div class="field-label"><i class="fas fa-lock"></i> Password</div>
+          <div class="input-shell">
+            <i class="fas fa-lock i-icon"></i>
+            <input type="password" id="regPass" placeholder="Min 6 characters">
+          </div>
+          <div class="err-msg" id="errPass">Password min 6 characters</div>
+        </div>
+        <div>
+          <div class="field-label"><i class="fas fa-shield-alt"></i> Confirm Password</div>
+          <div class="input-shell">
+            <i class="fas fa-shield-alt i-icon"></i>
+            <input type="password" id="regPass2" placeholder="Repeat password">
+          </div>
+          <div class="err-msg" id="errPass2">Passwords do not match</div>
+        </div>
+      </div>
+
+      <!-- Favourite Sport -->
+      <div class="field-row">
+        <div class="field-label"><i class="fas fa-futbol"></i> Favourite Sport</div>
+        <div class="input-shell">
+          <i class="fas fa-futbol i-icon"></i>
+          <select id="regSport">
+            <option value="">Select your sport</option>
+            <option>🏏 Cricket</option>
+            <option>⚽ Football</option>
+            <option>🏸 Badminton</option>
+            <option>🎾 Tennis</option>
+            <option>🏀 Basketball</option>
+            <option>👥 Kabaddi</option>
+          </select>
+          <span class="sel-arrow"><i class="fas fa-chevron-down"></i></span>
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="terms-row">
+        <div class="custom-cb" id="termsCb" onclick="toggleTerms()"></div>
+        <div class="terms-txt">
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+          I consent to receive booking confirmations and reminders via SMS & email.
+        </div>
+      </div>
+      <div class="err-msg" id="errTerms">Please accept the terms to continue</div>
+
+      <button class="btn-register" onclick="doRegister()">
+        <i class="fas fa-rocket"></i> Create My Account
+      </button>
+
+      <div class="reg-footer">
+        Already have an account? <a onclick="showLogin()">Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="reg-card">
+    <div class="reg-top">
+      <div class="reg-logo">Turf<span>Hub</span></div>
+      <div class="reg-sub">Premium Sports Booking</div>
+      <div class="reg-title">Welcome back</div>
+      <div class="reg-desc">Sign in to manage your bookings</div>
+    </div>
+    <div class="reg-body">
+      <div class="field-row">
+        <div class="field-label"><i class="fas fa-user"></i> Username or Email</div>
+        <div class="input-shell">
+          <i class="fas fa-user i-icon"></i>
+          <input type="text" id="loginUser" placeholder="Enter username or email">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-label"><i class="fas fa-lock"></i> Password</div>
+        <div class="input-shell">
+          <i class="fas fa-lock i-icon"></i>
+          <input type="password" id="loginPass" placeholder="Your password">
+        </div>
+      </div>
+      <div class="err-msg show" id="loginErr" style="display:none;margin-bottom:.5rem"></div>
+      <button class="btn-register" onclick="doLogin()" style="margin-top:.5rem">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+      <div class="reg-footer" style="margin-top:.85rem">
+        New here? <a onclick="showRegister()">Create account</a>
+        &nbsp;·&nbsp;
+        <a onclick="guestLogin()">Continue as Guest</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP SCREEN
+══════════════════════════════════════════ -->
+<div id="appScreen">
+
+  <!-- Topbar -->
+  <nav class="topbar">
+    <div class="topbar-brand">Turf<em>Hub</em></div>
+    <div class="topbar-right">
+      <div class="topbar-live"><div class="live-dot"></div> Live</div>
+      <div class="topbar-user">
+        <div class="user-avatar" id="avatarInitial">?</div>
+        <span id="topbarName">Guest</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">🏟️ <span>Premium Fields · Instant Booking</span></div>
+      <h1>Book Your Perfect<br><em>Playing Ground</em></h1>
+      <p>Real-time availability · Dynamic pricing · Instant confirmation · All sports in one place</p>
+      <div class="hero-sports">
+        <div class="sport-chip">⚽ Football</div>
+        <div class="sport-chip">🏏 Cricket</div>
+        <div class="sport-chip">🏸 Badminton</div>
+        <div class="sport-chip">🎾 Tennis</div>
+        <div class="sport-chip">🏀 Basketball</div>
+        <div class="sport-chip">👥 Kabaddi</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- Booking Search Card -->
+    <div class="bk-card" id="bkSearchCard">
+      <div class="bk-card-head">
+        <div class="gold-pip"></div>
+        <h5>Find & Reserve Your Field</h5>
+      </div>
+      <div class="bk-card-body">
+        <div class="form-6">
+          <!-- Sport -->
+          <div class="f-span2">
+            <div class="lbl"><i class="fas fa-dumbbell"></i> Sport Type</div>
+            <div class="sel-wrap">
+              <select id="sportType" class="fld" onchange="onSportChange()">
+                <option value="">Select sport…</option>
+                <option value="cricket">🏏 Cricket</option>
+                <option value="football">⚽ Football</option>
+                <option value="badminton">🏸 Badminton</option>
+                <option value="tennis">🎾 Tennis</option>
+                <option value="kabaddi">👥 Kabaddi</option>
+                <option value="basketball">🏀 Basketball</option>
+              </select>
+            </div>
+          </div>
+          <!-- Field Type -->
+          <div class="f-span2">
+            <div class="lbl"><i class="fas fa-leaf"></i> Field Type</div>
+            <div class="sel-wrap">
+              <select id="fieldType" class="fld">
+                <option value="">Any surface…</option>
+                <option value="grass">🌱 Natural Grass</option>
+                <option value="astro">🟢 Artificial Turf</option>
+                <option value="concrete">⚫ Concrete</option>
+                <option value="indoor">🏠 Indoor Court</option>
+              </select>
+            </div>
+          </div>
+          <!-- Date -->
+          <div class="f-span1">
+            <div class="lbl"><i class="fas fa-calendar"></i> Date</div>
+            <input type="date" id="bookDate" class="fld">
+          </div>
+          <!-- Time -->
+          <div class="f-span1">
+            <div class="lbl"><i class="fas fa-clock"></i> Start Time</div>
+            <div class="sel-wrap">
+              <select id="startTime" class="fld" onchange="refreshWeather()">
+                <option value="">Time…</option>
+                <option value="6">06:00 AM ⭐ Early Bird</option>
+                <option value="7">07:00 AM</option>
+                <option value="8">08:00 AM</option>
+                <option value="9">09:00 AM</option>
+                <option value="10">10:00 AM</option>
+                <option value="11">11:00 AM</option>
+                <option value="12">12:00 PM</option>
+                <option value="13">01:00 PM</option>
+                <option value="14">02:00 PM</option>
+                <option value="15">03:00 PM</option>
+                <option value="16">04:00 PM</option>
+                <option value="17">05:00 PM 🔥 Peak</option>
+                <option value="18">06:00 PM 🔥 Peak</option>
+                <option value="19">07:00 PM 🔥 Peak</option>
+                <option value="20">08:00 PM 🌙 Night</option>
+                <option value="21">09:00 PM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-6" style="margin-top:.9rem">
+          <!-- Duration -->
+          <div class="f-span2">
+            <div class="lbl"><i class="fas fa-hourglass-half"></i> Duration</div>
+            <div class="sel-wrap">
+              <select id="duration" class="fld">
+                <option value="1">1 Hour</option>
+                <option value="1.5">1.5 Hours</option>
+                <option value="2" selected>2 Hours</option>
+                <option value="3">3 Hours</option>
+                <option value="4">4 Hours</option>
+              </select>
+            </div>
+          </div>
+          <!-- Team Size -->
+          <div class="f-span2">
+            <div class="lbl"><i class="fas fa-users"></i> Team Size</div>
+            <div class="stepper-wrap">
+              <button class="st-btn" onclick="adj(-1)">−</button>
+              <input type="number" id="teamSize" class="st-in" value="11" min="1" max="100">
+              <button class="st-btn" onclick="adj(1)">+</button>
+            </div>
+          </div>
+          <!-- Weather -->
+          <div class="f-span1">
+            <div class="lbl"><i class="fas fa-cloud-sun"></i> Weather</div>
+            <div class="wx-box">
+              <span class="wx-icon" id="wxIcon">☀️</span>
+              <span class="wx-label" id="wxLabel">Sunny</span>
+              <span class="wx-badge" id="wxBadge">Standard</span>
+            </div>
+          </div>
+          <!-- Search -->
+          <div class="f-span1">
+            <div class="lbl" style="opacity:0">.</div>
+            <button class="btn-search" onclick="doSearch()">
+              <i class="fas fa-search"></i> Search
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fields Results -->
+    <div id="resultsWrap" style="display:none">
+      <div class="sec-head">
+        <div class="sec-title">Available <span>Fields</span></div>
+        <button class="btn-back-sec" onclick="resetSearch()"><i class="fas fa-arrow-left"></i> Back</button>
+      </div>
+      <div class="fields-grid" id="fieldsList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     BOOKING MODAL
+══════════════════════════════════════════ -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <h4>🏟️ Complete Your Booking</h4>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-bd" id="modalBd"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const FIELDS = {
+  cricket:[
+    {id:'c1',name:'Green Valley Cricket Ground',loc:'Sector 12, Delhi',tags:['Int\'l Pitch','Floodlit','Parking'],base:60,rating:4.8,rev:124,avail:'ok',slots:4,type:'cricket'},
+    {id:'c2',name:'Sunrise Cricket Academy',loc:'Koramangala, Bangalore',tags:['Practice Nets','Changing Room'],base:50,rating:4.5,rev:89,avail:'low',slots:1,type:'cricket'},
+    {id:'c3',name:'Royal Cricket Club',loc:'Bandra, Mumbai',tags:['VIP Pavilion','Scoreboard','Canteen'],base:80,rating:4.9,rev:210,avail:'ok',slots:3,type:'cricket'},
+  ],
+  football:[
+    {id:'f1',name:'Champions Football Arena',loc:'HITEC City, Hyderabad',tags:['FIFA Standard','Floodlit','Stands'],base:55,rating:4.7,rev:152,avail:'ok',slots:5,type:'football'},
+    {id:'f2',name:'Metro FC Ground',loc:'Anna Nagar, Chennai',tags:['Changing Room','Water Station'],base:45,rating:4.4,rev:67,avail:'ok',slots:2,type:'football'},
+    {id:'f3',name:'Elite Soccer Complex',loc:'Powai, Mumbai',tags:['Covered Stands','CCTV','Café'],base:65,rating:4.6,rev:98,avail:'low',slots:1,type:'football'},
+  ],
+  badminton:[
+    {id:'b1',name:'Shuttle Masters Court',loc:'Indiranagar, Bangalore',tags:['AC Hall','BWF Standard','Coaching'],base:25,rating:4.9,rev:201,avail:'ok',slots:6,type:'badminton'},
+    {id:'b2',name:'Ace Badminton Club',loc:'Salt Lake, Kolkata',tags:['Shuttle Rental','Locker Room'],base:20,rating:4.6,rev:88,avail:'ok',slots:4,type:'badminton'},
+  ],
+  tennis:[
+    {id:'t1',name:'Wimbledon Sports Club',loc:'Jubilee Hills, Hyderabad',tags:['ATP Surface','Ball Machine','Pro Shop'],base:35,rating:4.8,rev:175,avail:'ok',slots:4,type:'tennis'},
+    {id:'t2',name:'Grand Slam Courts',loc:'Adyar, Chennai',tags:['Night Lights','Changing Room'],base:30,rating:4.5,rev:93,avail:'low',slots:2,type:'tennis'},
+  ],
+  kabaddi:[
+    {id:'k1',name:'Kabaddi Warriors Ground',loc:'Malviya Nagar, Jaipur',tags:['Standard Mat','Night Lights'],base:30,rating:4.3,rev:44,avail:'ok',slots:3,type:'kabaddi'},
+  ],
+  basketball:[
+    {id:'bb1',name:'Dunk Central Court',loc:'Whitefield, Bangalore',tags:['NBA Standard','Scoreboard','Parking'],base:35,rating:4.6,rev:118,avail:'ok',slots:3,type:'basketball'},
+    {id:'bb2',name:'Slam Dunk Arena',loc:'Sector 18, Noida',tags:['Indoor AC','Changing Room'],base:28,rating:4.4,rev:72,avail:'low',slots:1,type:'basketball'},
+  ],
+};
+
+const EQUIP = [
+  {id:'ballSet',  e:'⚽', name:'Ball Set (Match Quality)', price:15},
+  {id:'cones',   e:'🔴', name:'Training Cones',            price:10},
+  {id:'bibs',    e:'👕', name:'Team Bibs (Set 24)',         price:20},
+  {id:'nets',    e:'🥅', name:'Goal Nets',                  price:25},
+  {id:'lights',  e:'💡', name:'Extra Lighting',             price:30},
+  {id:'firstAid',e:'🏥', name:'First Aid Kit',              price:15},
+];
+
+const WEATHERS = [
+  {icon:'☀️', label:'Sunny',            disc:0,  cls:''},
+  {icon:'⛅', label:'Partly Cloudy',    disc:0,  cls:''},
+  {icon:'🌧️', label:'Rainy',           disc:25, cls:'hot'},
+  {icon:'🌩️', label:'Thunderstorm',    disc:30, cls:'hot'},
+  {icon:'🌤️', label:'Clear Sky',       disc:0,  cls:''},
+  {icon:'🌫️', label:'Foggy',           disc:10, cls:''},
+];
+
+/* State */
+let currentUser = null;
+let selField = null;
+let eqSel = {};
+let curPricing = {};
+let wxDisc = 0;
+let selectedGender = '';
+let termsChecked = false;
+
+/* ═══════════════════════════════════════════
+   REGISTER
+═══════════════════════════════════════════ */
+function selGender(el, val) {
+  document.querySelectorAll('.gender-opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedGender = val;
+  document.getElementById('step2').classList.add('active');
+}
+function toggleTerms() {
+  termsChecked = !termsChecked;
+  const cb = document.getElementById('termsCb');
+  cb.classList.toggle('checked', termsChecked);
+  cb.textContent = termsChecked ? '✓' : '';
+  if (termsChecked) document.getElementById('step3').classList.add('active');
+}
+function showErr(id, show) {
+  document.getElementById(id).classList.toggle('show', show);
+  const inp = document.getElementById(id.replace('err','reg'));
+  if (inp) inp.classList.toggle('error', show);
+}
+function doRegister() {
+  const name  = document.getElementById('regFullName').value.trim();
+  const uname = document.getElementById('regUsername').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  let ok = true;
+  showErr('errFullName', !name); if (!name) ok=false;
+  showErr('errUsername', uname.length < 3); if (uname.length<3) ok=false;
+  showErr('errPhone', !/^\d{7,12}$/.test(phone.replace(/\s/g,''))); if (!/^\d{7,12}$/.test(phone.replace(/\s/g,''))) ok=false;
+  showErr('errEmail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ok=false;
+  showErr('errPass', pass.length < 6); if (pass.length<6) ok=false;
+  showErr('errPass2', pass !== pass2); if (pass!==pass2) ok=false;
+  showErr('errTerms', !termsChecked); if (!termsChecked) ok=false;
+  if (!ok) return;
+  currentUser = { name, username: uname, phone, email };
+  enterApp();
+}
+
+/* ═══════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════ */
+function showLogin() {
+  document.getElementById('registerScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+}
+function showRegister() {
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('registerScreen').classList.add('active');
+}
+function guestLogin() {
+  currentUser = { name:'Guest Player', username:'guest', phone:'', email:'' };
+  enterApp();
+}
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (!u || !p) { showToast('Please fill in both fields'); return; }
+  currentUser = { name: u, username: u, phone: '', email: u };
+  enterApp();
+}
+function doLogout() {
+  currentUser = null;
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  resetSearch();
+}
+function enterApp() {
+  ['registerScreen','loginScreen'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById('appScreen').classList.add('active');
+  document.getElementById('topbarName').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('avatarInitial').textContent = currentUser.name[0].toUpperCase();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('bookDate').value = today;
+  document.getElementById('bookDate').min = today;
+  refreshWeather();
+  showToast('Welcome, ' + currentUser.name.split(' ')[0] + '! 👋');
+}
+
+/* ═══════════════════════════════════════════
+   WEATHER & HELPERS
+═══════════════════════════════════════════ */
+function refreshWeather() {
+  const w = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+  wxDisc = w.disc;
+  document.getElementById('wxIcon').textContent = w.icon;
+  document.getElementById('wxLabel').textContent = w.label;
+  const badge = document.getElementById('wxBadge');
+  badge.textContent = w.disc > 0 ? `−${w.disc}% OFF` : 'Standard';
+  badge.className = 'wx-badge' + (w.cls ? ' ' + w.cls : '');
+}
+function onSportChange() { document.getElementById('step1').classList.add('done'); }
+function adj(d) {
+  const el = document.getElementById('teamSize');
+  el.value = Math.max(1, Math.min(100, parseInt(el.value||11) + d));
+}
+function getMultiplier(h) {
+  if (h>=6&&h<=8)   return {mult:.8,  label:'Early Bird −20%', col:'var(--canopy)'};
+  if (h>=17&&h<=19) return {mult:1.5, label:'Peak Hour +50%',  col:'var(--red)'};
+  if (h>=20)        return {mult:1.2, label:'Night +20%',      col:'#7b5ea7'};
+  return {mult:1.0, label:'Standard Rate', col:'var(--stone)'};
+}
+function calcPrice(base, h, dur, wDisc, team) {
+  const pm = getMultiplier(h);
+  const teamMult = team > 20 ? 1.15 : 1.0;
+  const adj2 = base * pm.mult * teamMult;
+  const sub  = adj2 * dur;
+  const wSav = sub * (wDisc/100);
+  const after= sub - wSav;
+  const tax  = after * 0.10;
+  return {pm, base, adj:adj2, sub, wSav, after, tax, total: after+tax};
+}
+
+/* ═══════════════════════════════════════════
+   SEARCH & RENDER FIELDS
+═══════════════════════════════════════════ */
+function doSearch() {
+  const sport = document.getElementById('sportType').value;
+  if (!sport) { showToast('Please select a sport first'); return; }
+  document.getElementById('loader').classList.add('on');
+  setTimeout(() => {
+    document.getElementById('loader').classList.remove('on');
+    renderFields(FIELDS[sport]||[]);
+    document.getElementById('resultsWrap').style.display = '';
+    document.getElementById('resultsWrap').scrollIntoView({behavior:'smooth'});
+  }, 1100);
+}
+function renderFields(list) {
+  const h    = parseInt(document.getElementById('startTime').value)||14;
+  const dur  = parseFloat(document.getElementById('duration').value);
+  const team = parseInt(document.getElementById('teamSize').value)||11;
+  const el   = document.getElementById('fieldsList');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="e-icon">🔍</div><h4>No Fields Found</h4><p>Try a different sport or filter.</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map((f,i) => {
+    const p = calcPrice(f.base, h, dur, wxDisc, team);
+    const orig = (f.base * dur).toFixed(0);
+    const disc = p.total < parseFloat(orig);
+    const stars = '★'.repeat(Math.floor(f.rating)) + (f.rating%1?'½':'');
+    const avTxt = f.avail==='low' ? `⚠ ${f.slots} slot` : `✓ ${f.slots} available`;
+    return `<div class="fc" style="animation-delay:${i*.07}s">
+      <div class="fc-banner fc-banner-${f.type}">
+        <span class="fc-sport-icon">${{cricket:'🏏',football:'⚽',badminton:'🏸',tennis:'🎾',kabaddi:'👥',basketball:'🏀'}[f.type]}</span>
+        <span class="fc-avail-badge ${f.avail}">${avTxt}</span>
+        <span class="fc-rating"><i class="fas fa-star"></i> ${f.rating} (${f.rev})</span>
+      </div>
+      <div class="fc-body">
+        <div class="fc-name">${f.name}</div>
+        <div class="fc-loc"><i class="fas fa-map-marker-alt"></i> ${f.loc}</div>
+        <div class="fc-tags">${f.tags.map(t=>`<span class="fc-tag">${t}</span>`).join('')}</div>
+        <div class="fc-foot">
+          <div>
+            ${disc?`<div class="fc-price-orig">$${orig}</div>`:''}
+            <span class="fc-price-main">$${p.total.toFixed(0)}</span>
+            <span class="fc-price-per"> / ${dur}hr</span>
+          </div>
+          <button class="btn-book-now" onclick="openModal('${f.id}')">
+            <i class="fas fa-calendar-check"></i> Book
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function resetSearch() {
+  document.getElementById('resultsWrap').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+function openModal(fid) {
+  const sport = document.getElementById('sportType').value;
+  selField = (FIELDS[sport]||[]).find(f=>f.id===fid);
+  if (!selField) return;
+  eqSel = {};
+  const h    = parseInt(document.getElementById('startTime').value)||14;
+  const dur  = parseFloat(document.getElementById('duration').value);
+  const team = parseInt(document.getElementById('teamSize').value)||11;
+  const dateV= document.getElementById('bookDate').value;
+  const timeLabel = document.getElementById('startTime').options[document.getElementById('startTime').selectedIndex]?.text||'';
+  const wxLabel   = document.getElementById('wxLabel').textContent;
+  const wxIcon    = document.getElementById('wxIcon').textContent;
+  curPricing = calcPrice(selField.base, h, dur, wxDisc, team);
+
+  document.getElementById('modalBd').innerHTML = `
+    <!-- Banner mini -->
+    <div style="background:linear-gradient(135deg,var(--ink),var(--canopy));border-radius:var(--r-md);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;flex-wrap:wrap;align-items:center;gap:.85rem;">
+      <span style="font-size:2.5rem">${{cricket:'🏏',football:'⚽',badminton:'🏸',tennis:'🎾',kabaddi:'👥',basketball:'🏀'}[selField.type]}</span>
+      <div style="flex:1">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.05rem;color:var(--white);font-weight:700">${selField.name}</div>
+        <div style="font-size:.78rem;color:rgba(255,255,255,.5);margin-top:.15rem"><i class="fas fa-map-marker-alt"></i> ${selField.loc}</div>
+      </div>
+      <div style="font-size:.75rem;color:rgba(255,255,255,.45);text-align:right;line-height:1.7">
+        📅 ${dateV}<br>🕐 ${timeLabel}<br>⏱ ${dur}hr · 👥 ${team}p · ${wxIcon}
+      </div>
+    </div>
+
+    <!-- Field viz -->
+    <div class="fviz fc-banner-${selField.type}">
+      <div class="fviz-inner">
+        <div class="fviz-center"></div>
+        <span class="fviz-lbl">${selField.name}</span>
+      </div>
+    </div>
+
+    <!-- Booking Person Details -->
+    <div class="mdiv">👤 Booking Person Details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.5rem">
+      <div>
+        <div class="lbl"><i class="fas fa-user"></i> Full Name</div>
+        <div class="input-shell">
+          <i class="fas fa-user i-icon"></i>
+          <input class="fld" type="text" id="bkName" placeholder="Full name" value="${currentUser?.name||''}">
+        </div>
+      </div>
+      <div>
+        <div class="lbl"><i class="fas fa-phone"></i> Phone Number</div>
+        <div class="phone-group" style="height:38px">
+          <select class="phone-cc" id="bkPhoneCC" style="font-size:.78rem;padding:.4rem .5rem">
+            <option value="+91">🇮🇳 +91</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+44">🇬🇧 +44</option>
+          </select>
+          <input type="tel" class="phone-num" id="bkPhone" placeholder="Phone number" value="${currentUser?.phone||''}">
+        </div>
+      </div>
+      <div>
+        <div class="lbl"><i class="fas fa-envelope"></i> Email</div>
+        <div class="input-shell">
+          <i class="fas fa-envelope i-icon"></i>
+          <input class="fld" type="email" id="bkEmail" placeholder="Email address" value="${currentUser?.email||''}">
+        </div>
+      </div>
+      <div>
+        <div class="lbl"><i class="fas fa-shield-alt"></i> Team / Group Name</div>
+        <div class="input-shell">
+          <i class="fas fa-shield-alt i-icon"></i>
+          <input class="fld" type="text" id="bkTeam" placeholder="Optional team name">
+        </div>
+      </div>
+      <div>
+        <div class="lbl"><i class="fas fa-id-card"></i> Player / Club ID</div>
+        <div class="input-shell">
+          <i class="fas fa-hashtag i-icon"></i>
+          <input class="fld" type="text" id="bkPid" placeholder="Optional membership ID">
+        </div>
+      </div>
+      <div>
+        <div class="lbl"><i class="fas fa-comment"></i> Special Requests</div>
+        <div class="input-shell">
+          <i class="fas fa-sticky-note i-icon"></i>
+          <input class="fld" type="text" id="bkNote" placeholder="Any requirements">
+        </div>
+      </div>
+    </div>
+
+    <!-- Equipment -->
+    <div class="mdiv">⚙️ Equipment Rental</div>
+    <div class="equip-grid">
+      ${EQUIP.map(eq=>`
+        <div class="equip-item" id="eq_${eq.id}" onclick="toggleEq('${eq.id}',${eq.price})">
+          <div class="eq-chk" id="eqchk_${eq.id}"><i class="fas fa-check"></i></div>
+          <div><div class="eq-name">${eq.e} ${eq.name}</div><div class="eq-price">+ $${eq.price}</div></div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Price breakdown -->
+    <div class="price-box">
+      <h6>💰 Price Breakdown</h6>
+      <div class="pr"><span>Base Rate ($${selField.base}/hr × ${dur}hr)</span><span>$${(selField.base*dur).toFixed(2)}</span></div>
+      <div class="pr" style="color:${curPricing.pm.col}"><span>Time Adjustment — ${curPricing.pm.label}</span><span>${curPricing.pm.mult>=1?'+':''}${((curPricing.pm.mult-1)*100).toFixed(0)}%</span></div>
+      ${team>20?`<div class="pr" style="color:var(--gold)"><span>Large Group Surcharge (${team} players)</span><span>+15%</span></div>`:''}
+      <div class="pr"><span>Subtotal</span><span>$${curPricing.sub.toFixed(2)}</span></div>
+      ${wxDisc>0?`<div class="pr disc"><span>🌧 Weather Discount (−${wxDisc}%)</span><span>−$${curPricing.wSav.toFixed(2)}</span></div>`:''}
+      <div id="eqLines"></div>
+      <div class="pr"><span>GST / Tax (10%)</span><span>$${curPricing.tax.toFixed(2)}</span></div>
+      <div class="pr total"><span>Total Payable</span><span class="amt" id="grandTotal">$${curPricing.total.toFixed(2)}</span></div>
+    </div>
+
+    <button class="btn-confirm" onclick="confirmBook()">
+      <i class="fas fa-check-circle"></i> Confirm & Proceed to Payment
+    </button>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function toggleEq(id, price) {
+  eqSel[id] ? delete eqSel[id] : (eqSel[id]=price);
+  document.getElementById('eq_'+id).classList.toggle('on', !!eqSel[id]);
+  updateTotal();
+}
+function updateTotal() {
+  const eqT = Object.values(eqSel).reduce((a,b)=>a+b,0);
+  document.getElementById('grandTotal').textContent = '$'+(curPricing.total+eqT).toFixed(2);
+  const lines = document.getElementById('eqLines');
+  if (lines) lines.innerHTML = Object.entries(eqSel).map(([id,p])=>{
+    const e = EQUIP.find(eq=>eq.id===id);
+    return `<div class="pr disc"><span>${e?.e} ${e?.name}</span><span>+$${p}</span></div>`;
+  }).join('');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  eqSel = {};
+}
+function confirmBook() {
+  const name  = document.getElementById('bkName').value.trim();
+  const phone = document.getElementById('bkPhone').value.trim();
+  const email = document.getElementById('bkEmail').value.trim();
+  if (!name)  { showToast('Please enter your name'); return; }
+  if (!phone) { showToast('Please enter your phone number'); return; }
+  if (!email) { showToast('Please enter your email'); return; }
+  const eqT  = Object.values(eqSel).reduce((a,b)=>a+b,0);
+  const grand= (curPricing.total+eqT).toFixed(2);
+  const bid  = 'TH'+Date.now();
+  const cc   = document.getElementById('bkPhoneCC')?.value||'+91';
+  document.getElementById('modalBd').innerHTML = `
+    <div class="success-wrap">
+      <div class="success-ring">✓</div>
+      <div class="success-title">Booking Confirmed!</div>
+      <p style="color:var(--stone);margin:.35rem 0 .15rem">Your field is reserved.</p>
+      <div class="bid"># ${bid}</div>
+      <div class="success-details">
+        <strong>${selField.name}</strong><br>
+        <i class="fas fa-map-marker-alt" style="color:var(--moss)"></i> ${selField.loc}<br><br>
+        <strong>👤 ${name}</strong> &nbsp;·&nbsp; 📞 ${cc} ${phone}<br>
+        📧 ${email}<br><br>
+        💰 <strong style="color:var(--canopy)">Total: $${grand}</strong><br><br>
+        ✅ Confirmation sent to your email<br>
+        📱 SMS reminder 1hr before game<br>
+        ⏰ Arrive 15 minutes early for setup
+      </div>
+      <button class="btn-confirm" style="margin-top:1.5rem" onclick="closeModal();resetSearch()">
+        <i class="fas fa-home"></i> Back to Home
+      </button>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+/* Close overlay on background click */
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if (e.target===this) closeModal();
+});
+</script>
+</body>
+</html>
