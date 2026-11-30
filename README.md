@@ -1,4 +1,3 @@
-# TurfHub Reserve
 ### Dynamic-Pricing Reservation Engine for Sports Grounds
 
 A client-side web application for reserving sports grounds
