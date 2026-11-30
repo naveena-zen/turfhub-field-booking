@@ -1,7 +1,7 @@
 # TurfHub Reserve
 ### Dynamic-Pricing Reservation Engine for Sports Grounds
 
-A client-side, single-file web application for reserving sports grounds
+A client-side, web application for reserving sports grounds
 (cricket, football, badminton, tennis, kabaddi, basketball). It implements a
 rule-based dynamic pricing engine, a stateful search-to-checkout flow, and a
 responsive UI built with modern CSS. No framework, bundler or runtime
