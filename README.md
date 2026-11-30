@@ -1,4 +1,5 @@
-# TurfHub: Sports Turf Booking SPA
+# TurfHub Reserve
+### Dynamic-Pricing Reservation Engine for Sports Grounds
 
 A client-side, single-file web application for reserving sports grounds
 (cricket, football, badminton, tennis, kabaddi, basketball). It implements a
