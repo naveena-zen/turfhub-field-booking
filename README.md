@@ -59,7 +59,6 @@ python -m http.server 8000
 ## Known Limitations
 
 - Field inventory, availability and weather are mocked (`Math.random()` for weather)
-- No backend, database or authentication, so bookings are not persisted
 
 ## Roadmap
 
