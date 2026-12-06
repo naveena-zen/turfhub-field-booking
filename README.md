@@ -60,7 +60,6 @@ python -m http.server 8000
 
 - Field inventory, availability and weather are mocked (`Math.random()` for weather)
 - No backend, database or authentication, so bookings are not persisted
-- Payment is simulated, with no gateway integration
 - SMS and email confirmations are UI text only
 - User input is interpolated into `innerHTML` in the confirmation view and
   should be sanitised or switched to `textContent` before any production use
