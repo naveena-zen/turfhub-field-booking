@@ -60,8 +60,7 @@ python -m http.server 8000
 
 - Field inventory, availability and weather are mocked (`Math.random()` for weather)
 - No backend, database or authentication, so bookings are not persisted
-- User input is interpolated into `innerHTML` in the confirmation view and
-  should be sanitised or switched to `textContent` before any production use
+- User input is interpolated into `innerHTML` in the confirmation view
 
 ## Roadmap
 
